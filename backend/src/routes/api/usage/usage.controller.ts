@@ -33,8 +33,9 @@ export class UsageController {
       rewriteRequestHeaders(request, headers) {
         const req = request as any as FastifyRequest;
 
-        // remove cookies
+        // remove cookies and credentials, they should never reach the tracker
         delete headers.cookie;
+        delete headers.authorization;
 
         // Add real ip, this should not work, but ackee uses a bad ip resolver
         // So we might aswell use it

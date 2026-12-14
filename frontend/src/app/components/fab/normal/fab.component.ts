@@ -1,7 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'fab',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './fab.component.html',
 })
 export class FabComponent {

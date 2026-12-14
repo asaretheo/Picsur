@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DecodedPref } from 'picsur-shared/dist/dto/preferences.dto';
 import {
   SysPreference,
@@ -12,7 +12,9 @@ import { SysPreferenceUI } from '../../../i18n/sys-pref.i18n';
 import { SysPrefService } from '../../../services/api/sys-pref.service';
 
 @Component({
+  standalone: false,
   templateUrl: './settings-sys-pref.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./settings-sys-pref.component.scss'],
 })
 export class SettingsSysprefComponent {

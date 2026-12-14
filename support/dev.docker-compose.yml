@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: picsur
       POSTGRES_USER: picsur
     ports:
-      - '5432:5432'
+      # Only reachable from this machine, never expose this dev database
+      - '127.0.0.1:5432:5432'
     restart: unless-stopped
     volumes:
       - db-data:/var/lib/postgresql/data

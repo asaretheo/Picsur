@@ -11,7 +11,7 @@ import { EUserBackend } from './users/user.entity.js';
 
 const OverriddenEApiKeySchema = EApiKeySchema.omit({ user: true }).merge(
   z.object({
-    user: z.string().or(z.object({})),
+    user: z.string().or(z.custom<object>()),
   }),
 );
 type OverriddenEApiKey = z.infer<typeof OverriddenEApiKeySchema>;

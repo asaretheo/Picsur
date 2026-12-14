@@ -9,10 +9,14 @@ import {
 import { URLRegex, UUIDRegex } from 'picsur-shared/dist/util/common-regex';
 import { SysPreferenceDbService } from '../../collections/preference-db/sys-preference-db.service.js';
 import { ReportInterval, ReportUrl } from '../config.static.js';
+import { HostConfigService } from '../early/host.config.service.js';
 
 @Injectable()
 export class UsageConfigService {
-  constructor(private readonly sysPref: SysPreferenceDbService) {}
+  constructor(
+    private readonly sysPref: SysPreferenceDbService,
+    private readonly hostConfig: HostConfigService,
+  ) {}
 
   async getTrackingUrl(): AsyncFailable<string | null> {
     const trackingUrl = await this.sysPref.getStringPreference(
@@ -44,8 +48,13 @@ export class UsageConfigService {
     return trackingID;
   }
 
-  async getMetricsEnabled(): AsyncFailable<boolean> {
-    return this.sysPref.getBooleanPreference(SysPreference.EnableTelemetry);
+  async getMetricsEnabled(): Promise<boolean> {
+    // PICSUR_TELEMETRY=false always disables telemetry
+    if (!this.hostConfig.isTelemetry()) return false;
+    const enabled = await this.sysPref.getBooleanPreference(
+      SysPreference.EnableTelemetry,
+    );
+    return enabled === true;
   }
 
   async getMetricsInterval(): Promise<number> {

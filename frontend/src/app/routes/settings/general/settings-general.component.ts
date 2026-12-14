@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DecodedPref } from 'picsur-shared/dist/dto/preferences.dto';
 import { Observable } from 'rxjs';
 import {
@@ -8,6 +8,8 @@ import {
 import { UsrPrefService } from '../../../services/api/usr-pref.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings-general.component.html',
 })
 export class SettingsGeneralComponent {

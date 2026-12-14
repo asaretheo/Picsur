@@ -1,11 +1,19 @@
-import { Component, HostListener, Input, Output } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subject } from 'rxjs';
 import { OpenManager } from './open-manager';
 import { SpeedDialAnimation } from './speed-dial.animation';
 
 @Component({
+  standalone: false,
   selector: 'speed-dial',
   templateUrl: './speed-dial.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [SpeedDialAnimation],
 })
 export class SpeedDialComponent {
@@ -33,8 +41,8 @@ export class SpeedDialComponent {
     }
   }
 
-  @HostListener('document:click', ['$event'])
-  @HostListener('document:keydown.escape', ['$event'])
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
   anyClick() {
     if (!this.openManager.isOpen || this.openManager.isAnimating) return;
 

@@ -1,4 +1,5 @@
 import { FileType } from 'picsur-shared/dist/dto/mimes.dto';
+import { readFileSync } from 'fs';
 import { setrlimit } from 'posix.js';
 import { Sharp } from 'sharp';
 import {
@@ -30,9 +31,12 @@ export class SharpWorker {
     }
 
     try {
+      // The limit applies on top of what node itself already reserved at
+      // startup, newer node versions reserve more than the default limit
+      const limit = this.getCurrentDataSize() + 1000 * 1000 * memoryLimit;
       setrlimit('data', {
-        soft: 1000 * 1000 * memoryLimit,
-        hard: 1000 * 1000 * memoryLimit,
+        soft: limit,
+        hard: limit,
       });
     } catch (e) {
       console.warn('Failed to set memory limit');
@@ -43,6 +47,15 @@ export class SharpWorker {
     this.sendMessage({
       type: 'ready',
     });
+  }
+
+  private getCurrentDataSize(): number {
+    try {
+      const status = readFileSync('/proc/self/status', 'utf8');
+      const match = status.match(/VmData:\s+(\d+)\s+kB/);
+      if (match) return parseInt(match[1]) * 1024;
+    } catch (e) {}
+    return 0;
   }
 
   private messageHandler(message: SharpWorkerSendMessage): void {

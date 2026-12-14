@@ -1,4 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { AutoUnsubscribe } from 'ngx-auto-unsubscribe-decorator';
 import { EApiKey } from 'picsur-shared/dist/entities/apikey.entity';
@@ -14,7 +19,9 @@ import { ErrorService } from '../../../util/error-manager/error.service';
 import { Throttle } from '../../../util/throttle';
 
 @Component({
+  standalone: false,
   templateUrl: './settings-apikeys.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./settings-apikeys.component.scss'],
 })
 export class SettingsApiKeysComponent implements OnInit {

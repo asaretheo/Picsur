@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import ms from 'ms';
+import { availableParallelism } from 'os';
 import { ImageRequestParams } from 'picsur-shared/dist/dto/api/image.dto';
 import {
   FileType,
@@ -23,6 +24,39 @@ interface InternalConvertOptions {
 }
 
 export type ConvertOptions = ImageRequestParams & InternalConvertOptions;
+
+// Every conversion spawns a worker process, limit how many run at once so
+// anonymous requests for many image variants can't exhaust CPU and memory
+const MaxConcurrentConversions = Math.max(
+  1,
+  parseInt(process.env['PICSUR_MAX_CONVERSIONS'] ?? '') ||
+    availableParallelism(),
+);
+const MaxQueuedConversions = MaxConcurrentConversions * 8;
+
+class ConversionLimiter {
+  private running = 0;
+  private readonly queue: Array<() => void> = [];
+
+  // Returns false when the queue is full
+  async acquire(): Promise<boolean> {
+    if (this.running < MaxConcurrentConversions) {
+      this.running++;
+      return true;
+    }
+    if (this.queue.length >= MaxQueuedConversions) return false;
+    await new Promise<void>((resolve) => this.queue.push(resolve));
+    return true;
+  }
+
+  release() {
+    const next = this.queue.shift();
+    if (next) next();
+    else this.running--;
+  }
+}
+
+const conversionLimiter = new ConversionLimiter();
 
 @Injectable()
 export class ImageConverterService {
@@ -48,7 +82,19 @@ export class ImageConverterService {
       targetFiletype.category === SupportedFileTypeCategory.Image ||
       targetFiletype.category === SupportedFileTypeCategory.Animation
     ) {
-      return this.convertImage(image, sourceFiletype, targetFiletype, options);
+      if (!(await conversionLimiter.acquire())) {
+        return Fail(FT.RateLimit, 'Server is busy, try again later');
+      }
+      try {
+        return await this.convertImage(
+          image,
+          sourceFiletype,
+          targetFiletype,
+          options,
+        );
+      } finally {
+        conversionLimiter.release();
+      }
       //return this.convertAnimation(image, targetmime, options);
     } else {
       return Fail(FT.SysValidation, 'Unsupported mime type');

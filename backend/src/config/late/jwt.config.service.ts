@@ -15,7 +15,7 @@ export class JwtConfigService implements JwtOptionsFactory {
   private async printDebug() {
     const secret = await this.getJwtSecret();
     const expiresIn = await this.getJwtExpiresIn();
-    this.logger.verbose('JWT secret: ' + secret);
+    this.logger.verbose('JWT secret: <redacted, ' + secret.length + ' chars>');
     this.logger.verbose('JWT expiresIn: ' + expiresIn);
   }
 

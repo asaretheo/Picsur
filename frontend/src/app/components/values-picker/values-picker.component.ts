@@ -1,5 +1,11 @@
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { Component, Input, OnChanges, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatChipInputEvent } from '@angular/material/chips';
@@ -9,8 +15,10 @@ import { BehaviorSubject } from 'rxjs';
 import { Required } from '../../models/decorators/required.decorator';
 
 @Component({
+  standalone: false,
   selector: 'values-picker',
   templateUrl: './values-picker.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./values-picker.component.scss'],
 })
 export class ValuesPickerComponent implements OnInit, OnChanges {

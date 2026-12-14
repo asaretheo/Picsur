@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
 
@@ -8,7 +8,9 @@ export interface DownloadDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'download-dialog',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './download-dialog.component.html',
 })
 export class DownloadDialogComponent {

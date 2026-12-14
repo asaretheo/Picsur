@@ -1,9 +1,18 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Required } from '../../models/decorators/required.decorator';
 
 @Component({
+  standalone: false,
   selector: 'paginator',
   templateUrl: './paginator.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./paginator.component.scss'],
 })
 export class PaginatorComponent implements OnInit {

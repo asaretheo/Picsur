@@ -5,7 +5,9 @@ import {
     ParseInt,
     ParseString,
 } from 'picsur-shared/dist/util/parse-simple';
-import { EnvPrefix } from '../config.static.js';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { EnvPrefix, PackageRoot } from '../config.static.js';
 
 @Injectable()
 export class HostConfigService {
@@ -54,10 +56,21 @@ export class HostConfigService {
   }
 
   public isTelemetry() {
-    return ParseBool(this.configService.get(`${EnvPrefix}TELEMETRY`), true);
+    return ParseBool(this.configService.get(`${EnvPrefix}TELEMETRY`), false);
   }
 
   public getVersion() {
-    return ParseString(this.configService.get(`npm_package_version`), '0.0.0');
+    const fromEnv = this.configService.get(`npm_package_version`);
+    if (fromEnv) return ParseString(fromEnv, '0.0.0');
+
+    // Not started through a package manager, read it from package.json
+    try {
+      const pkg = JSON.parse(
+        readFileSync(join(PackageRoot, 'package.json'), 'utf8'),
+      );
+      return ParseString(pkg.version, '0.0.0');
+    } catch (e) {
+      return '0.0.0';
+    }
   }
 }

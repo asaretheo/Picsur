@@ -33,6 +33,8 @@ export class ServeStaticConfigService
     return [
       {
         rootPath: this.getStaticDirectory(),
+        // Serve index.html for unknown routes (SPA deep links)
+        serveStaticOptions: { fallthrough: true },
       },
     ];
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatSelectChange } from '@angular/material/select';
 import { FileType2Ext, ImageFileType } from 'picsur-shared/dist/dto/mimes.dto';
 import { Permission } from 'picsur-shared/dist/dto/permissions.enum';
@@ -15,7 +15,9 @@ import { UtilService } from '../../../util/util.service';
 import { BuildShareX } from './sharex-builder';
 
 @Component({
+  standalone: false,
   templateUrl: './settings-sharex.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./settings-sharex.component.scss'],
 })
 export class SettingsShareXComponent implements OnInit {

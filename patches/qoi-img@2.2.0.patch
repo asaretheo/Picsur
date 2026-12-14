@@ -1,0 +1,13 @@
+diff --git a/lib/qoi.cpp b/lib/qoi.cpp
+index 3698724beba378f40cd36be646eff20fe25015aa..f2a23c737ab14d67bee5f9eaeace402ceb78b7fb 100644
+--- a/lib/qoi.cpp
++++ b/lib/qoi.cpp
+@@ -17,7 +17,7 @@
+ 
+ namespace qoi_node
+ {
+-  static void finalize_data(const napi_env__* env, void *data, void *hint)
++  static void finalize_data(napi_env env, void *data, void *hint)
+   {
+     free(data);
+   }

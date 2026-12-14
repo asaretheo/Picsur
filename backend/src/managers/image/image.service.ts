@@ -32,6 +32,11 @@ import { ImageConverterService } from './image-converter.service.js';
 import { ImageProcessorService } from './image-processor.service.js';
 import { WebPInfo } from './webpinfo/webpinfo.js';
 
+const MaxDerivativesPerImage = Math.max(
+  1,
+  parseInt(process.env['PICSUR_MAX_VARIANTS_PER_IMAGE'] ?? '') || 32,
+);
+
 @Injectable()
 export class ImageManagerService {
   private readonly logger = new Logger(ImageManagerService.name);
@@ -148,12 +153,17 @@ export class ImageManagerService {
     const targetFileType = ParseFileType(fileType);
     if (HasFailed(targetFileType)) return targetFileType;
 
-    const converted_key = this.getConvertHash({ mime: fileType, ...options });
-
     const allow_editing = await this.sysPref.getBooleanPreference(
       SysPreference.AllowEditing,
     );
     if (HasFailed(allow_editing)) return allow_editing;
+
+    // Only the options that are actually applied may create new cache entries
+    const appliedOptions = allow_editing ? options : {};
+    const converted_key = this.getConvertHash({
+      mime: fileType,
+      ...appliedOptions,
+    });
 
     return MutexFallBack(
       converted_key,
@@ -172,7 +182,7 @@ export class ImageManagerService {
           masterImage.data,
           sourceFileType,
           targetFileType,
-          allow_editing ? options : {},
+          appliedOptions,
         );
         if (HasFailed(convertResult)) return convertResult;
 
@@ -181,6 +191,21 @@ export class ImageManagerService {
             targetFileType.identifier
           } in ${Date.now() - startTime}ms`,
         );
+
+        // Cap stored variants per image, so anonymous requests for endless
+        // variants can't fill the disk. Past the cap results are not cached.
+        const derivativeCount =
+          await this.imageFilesService.countDerivatives(imageId);
+        if (HasFailed(derivativeCount)) return derivativeCount;
+        if (derivativeCount >= MaxDerivativesPerImage) {
+          const uncached = new EImageDerivativeBackend();
+          uncached.image_id = imageId;
+          uncached.key = converted_key;
+          uncached.filetype = convertResult.filetype;
+          uncached.data = convertResult.image;
+          uncached.last_read = new Date();
+          return uncached;
+        }
 
         return await this.imageFilesService.addDerivative(
           imageId,

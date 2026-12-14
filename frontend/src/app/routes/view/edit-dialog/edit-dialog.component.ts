@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { EImage } from 'picsur-shared/dist/entities/image.entity';
 import { HasFailed } from 'picsur-shared/dist/types/failable';
@@ -11,8 +11,10 @@ export interface EditDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'edit-dialog',
   templateUrl: './edit-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./edit-dialog.component.scss'],
 })
 export class EditDialogComponent {

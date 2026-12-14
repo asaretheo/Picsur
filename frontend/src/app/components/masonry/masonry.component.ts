@@ -16,6 +16,7 @@ import { Throttle } from '../../util/throttle';
 import { MasonryItemDirective } from './masonry-item.directive';
 
 @Component({
+  standalone: false,
   selector: 'masonry',
   templateUrl: './masonry.component.html',
   styleUrls: ['./masonry.component.scss'],

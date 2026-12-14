@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Fail, FT, HasFailed } from 'picsur-shared/dist/types/failable';
 import { ProcessingViewMeta } from '../../models/dto/processing-view-meta.dto';
@@ -8,6 +8,8 @@ import { Logger } from '../../services/logger/logger.service';
 import { ErrorService } from '../../util/error-manager/error.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './processing.component.html',
 })
 export class ProcessingComponent implements OnInit {

@@ -139,6 +139,16 @@ export class ImageFileDBService {
     }
   }
 
+  public async countDerivatives(imageId: string): AsyncFailable<number> {
+    try {
+      return await this.imageDerivativeRepo.count({
+        where: { image_id: imageId },
+      });
+    } catch (e) {
+      return Fail(FT.Database, e);
+    }
+  }
+
   // Returns null when derivative is not found
   public async getDerivative(
     imageId: string,
@@ -152,7 +162,7 @@ export class ImageFileDBService {
 
       // Ensure read time updated to within 1 day precision
       const yesterday = new Date(Date.now() - A_DAY_IN_SECONDS * 1000);
-      if (derivative.last_read > yesterday) {
+      if (derivative.last_read < yesterday) {
         derivative.last_read = new Date();
         return await this.imageDerivativeRepo.save(derivative);
       }

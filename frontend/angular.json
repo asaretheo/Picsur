@@ -33,7 +33,7 @@
               "src/assets",
               {
                 "glob": "**/*",
-                "input": "../branding",
+                "input": "branding",
                 "output": "./assets/branding"
               }
             ],
