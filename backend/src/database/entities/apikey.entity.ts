@@ -25,11 +25,13 @@ export class EApiKeyBackend<
   id: string;
 
   @Index()
+  // SHA-256 of the key, the key itself is never stored
   @Column({
     nullable: false,
     unique: true,
+    select: false,
   })
-  key: string;
+  key?: string;
 
   @ManyToOne(() => EUserBackend, (user) => user.apikeys, {
     nullable: false,

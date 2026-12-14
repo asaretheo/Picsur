@@ -71,27 +71,23 @@ export class SettingsApiKeysComponent implements OnInit {
       this.paginator.firstPage();
     }
 
-    const clipboardResult = await this.clipboard.copy(result.key);
-    if (!clipboardResult) {
+    const key = result.key;
+    if (key === undefined) {
       return this.errorService.showFailure(
-        Fail(FT.Internal, 'Failed to copy api key to clipboard'),
+        Fail(FT.Internal, 'Server did not return the new api key'),
         this.logger,
       );
     }
 
-    this.errorService.success('Api key created and copied to clipboard');
-  }
-
-  public async copyKey(apikey: string) {
-    const result = await this.clipboard.copy(apikey);
-    if (!result) {
-      return this.errorService.showFailure(
-        Fail(FT.Internal, 'Failed to copy api key to clipboard'),
-        this.logger,
-      );
-    }
-
-    this.errorService.success('Api key copied to clipboard');
+    // The key is stored hashed, this is the only time it can be shown
+    const copied = await this.clipboard.copy(key);
+    await this.dialogService.showDialog({
+      title:
+        'Your new api key. Save it now, it will not be shown again' +
+        (copied ? ' (it was also copied to your clipboard)' : ''),
+      description: key,
+      buttons: [{ name: 'ok', text: 'I saved it', color: 'primary' }],
+    });
   }
 
   public async deleteApiKey(apikeyId: string) {

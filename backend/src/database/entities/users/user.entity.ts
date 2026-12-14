@@ -33,6 +33,10 @@ export class EUserBackend implements OverriddenEUser {
   @Column({ nullable: false, select: false })
   hashed_password?: string;
 
+  // Part of every login token, bump it to revoke all tokens of this user
+  @Column({ nullable: false, default: 0, select: false })
+  token_version?: number;
+
   // This will never be populated, it is only here to auto delete apikeys when a user is deleted
   @OneToMany(() => EApiKeyBackend, (apikey) => apikey.user)
   apikeys?: EApiKeyBackend[];

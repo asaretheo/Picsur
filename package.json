@@ -27,17 +27,12 @@
     },
     "onlyBuiltDependencies": [
       "@parcel/watcher",
-      "bmp-img",
       "esbuild",
       "lmdb",
       "msgpackr-extract",
       "posix.js",
-      "qoi-img",
       "sharp"
-    ],
-    "patchedDependencies": {
-      "qoi-img@2.2.0": "patches/qoi-img@2.2.0.patch"
-    }
+    ]
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.75.0",

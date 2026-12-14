@@ -4,7 +4,8 @@ import { IsEntityID } from '../validators/entity-id.validator.js';
 
 export const EApiKeySchema = z.object({
   id: IsEntityID(),
-  key: IsApiKey(),
+  // Only returned once, when the key is created. Stored as a hash.
+  key: IsApiKey().optional(),
   user: IsEntityID(),
   name: z.string().min(3).max(255),
   created: z.preprocess((data: any) => new Date(data), z.date()),

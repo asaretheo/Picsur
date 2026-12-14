@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { MatSelectChange } from '@angular/material/select';
 import { FileType2Ext, ImageFileType } from 'picsur-shared/dist/dto/mimes.dto';
 import { Permission } from 'picsur-shared/dist/dto/permissions.enum';
 import { EApiKey } from 'picsur-shared/dist/entities/apikey.entity';
 import { HasFailed } from 'picsur-shared/dist/types/failable';
+import { IsApiKey } from 'picsur-shared/dist/validators/api-key.validator';
 import { BehaviorSubject } from 'rxjs';
 import { scan } from 'rxjs/operators';
 import { ApiKeysService } from '../../../services/api/apikeys.service';
@@ -54,8 +54,9 @@ export class SettingsShareXComponent implements OnInit {
     this.getNextBatch();
   }
 
-  onSelectionChange(event: MatSelectChange) {
-    this.key = event.value;
+  onKeyInput(value: string) {
+    const trimmed = value.trim();
+    this.key = IsApiKey().safeParse(trimmed).success ? trimmed : null;
   }
 
   async onExport() {

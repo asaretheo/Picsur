@@ -19,7 +19,7 @@ import {
 } from 'picsur-shared/dist/types/failable';
 import { FindResult } from 'picsur-shared/dist/types/find-result';
 import { ParseFileType } from 'picsur-shared/dist/util/parse-mime';
-import { IsQOI } from 'qoi-img';
+import { IsQOI } from '../../workers/sharp/codecs/qoi.js';
 import { ImageDBService } from '../../collections/image-db/image-db.service.js';
 import { ImageFileDBService } from '../../collections/image-db/image-file-db.service.js';
 import { SysPreferenceDbService } from '../../collections/preference-db/sys-preference-db.service.js';
@@ -50,8 +50,15 @@ export class ImageManagerService {
     private readonly sysPref: SysPreferenceDbService,
   ) {}
 
+  // Expired images are treated as gone right away, not only once the cleanup
+  // job has deleted them
   public async findOne(id: string): AsyncFailable<EImageBackend> {
-    return await this.imagesService.findOne(id, undefined);
+    const image = await this.imagesService.findOne(id, undefined);
+    if (HasFailed(image)) return image;
+    if (image.expires_at !== null && image.expires_at <= new Date()) {
+      return Fail(FT.NotFound, 'Image not found');
+    }
+    return image;
   }
 
   public async findMany(
@@ -150,6 +157,9 @@ export class ImageManagerService {
     fileType: string,
     options: ImageRequestParams,
   ): AsyncFailable<EImageDerivativeBackend> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
+
     const targetFileType = ParseFileType(fileType);
     if (HasFailed(targetFileType)) return targetFileType;
 
@@ -234,10 +244,14 @@ export class ImageManagerService {
   }
 
   public async getOriginal(imageId: string): AsyncFailable<EImageFileBackend> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
     return this.imageFilesService.getFile(imageId, ImageEntryVariant.ORIGINAL);
   }
 
   public async getOriginalFileType(imageId: string): AsyncFailable<FileType> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
     const filetypes = await this.imageFilesService.getFileTypes(imageId);
     if (HasFailed(filetypes)) return filetypes;
 
@@ -251,6 +265,9 @@ export class ImageManagerService {
     [ImageEntryVariant.MASTER]: string;
     [ImageEntryVariant.ORIGINAL]: string | undefined;
   }> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
+
     const result = await this.imageFilesService.getFileTypes(imageId);
     if (HasFailed(result)) return result;
 

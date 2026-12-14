@@ -32,11 +32,6 @@
   <ng-container matColumnDef="actions">
     <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
     <mat-cell *matCellDef="let apikey">
-      <button mat-icon-button (click)="copyKey(apikey.key)">
-        <mat-icon fontSet="material-icons-outlined" aria-label="Copy Key">
-          content_copy
-        </mat-icon>
-      </button>
       <button mat-icon-button (click)="deleteApiKey(apikey.id)">
         <mat-icon
           fontSet="material-icons-outlined"

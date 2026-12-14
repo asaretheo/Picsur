@@ -141,6 +141,16 @@ See [`support/picsur.docker-compose.yml`](support/picsur.docker-compose.yml) for
 options. To update later, pull this repository and run the same `docker compose`
 command again.
 
+Upgrading from the original Picsur (your data is kept, the database is
+migrated automatically on start):
+
+- Everyone has to log in again once. Login tokens are now revoked when a
+  password changes.
+- Existing API keys keep working, but they are now stored as a hash. New keys
+  are shown once when created, and the ShareX page asks you to paste a key.
+- Delete links (e.g. from ShareX) now show a confirmation page instead of
+  deleting right away, so link previews in chat apps can't delete images.
+
 Security checklist:
 
 - Log in as `admin` and change the password right away. The server logs a
