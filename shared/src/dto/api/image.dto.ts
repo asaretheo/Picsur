@@ -7,8 +7,8 @@ import { ImageEntryVariant } from '../image-entry-variant.enum.js';
 
 export const ImageRequestParamsSchema = z
   .object({
-    height: z.preprocess(ParseIntZ, z.number().int().min(1).max(32767)),
-    width: z.preprocess(ParseIntZ, z.number().int().min(1).max(32767)),
+    height: z.preprocess(ParseIntZ, z.number().int().min(1).max(8192)),
+    width: z.preprocess(ParseIntZ, z.number().int().min(1).max(8192)),
     rotate: z.preprocess(
       ParseIntZ,
       z.number().int().multipleOf(90).min(0).max(360),

@@ -41,6 +41,17 @@ export class UserDbModule implements OnModuleInit {
       this.authConfigService.getDefaultAdminPassword(),
       ['user', 'admin'],
     );
+
+    const defaultPassword = await this.usersService.authenticate(
+      'admin',
+      'picsur',
+    );
+    if (!HasFailed(defaultPassword)) {
+      this.logger.error(
+        'SECURITY: the "admin" account still uses the default password "picsur". ' +
+          'Change it immediately in the settings, anyone can log in as admin.',
+      );
+    }
   }
 
   private async ensureUserExists(

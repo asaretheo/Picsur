@@ -8,9 +8,14 @@ import {
 } from 'picsur-shared/dist/types/failable';
 import { FindResult } from 'picsur-shared/dist/types/find-result';
 import { generateRandomString } from 'picsur-shared/dist/util/random';
+import { createHash } from 'crypto';
 import { Repository } from 'typeorm';
 import { EApiKeyBackend } from '../../database/entities/apikey.entity.js';
 import { EUserBackend } from '../../database/entities/users/user.entity.js';
+
+export function HashApiKey(key: string): string {
+  return createHash('sha256').update(key, 'utf8').digest('hex');
+}
 
 @Injectable()
 export class ApiKeyDbService {
@@ -30,16 +35,15 @@ export class ApiKeyDbService {
       new Date().toISOString().slice(0, 10) +
       '_' +
       Math.round(Math.random() * 100);
-    apikey.key = generateRandomString(32); // Might collide, probably not
-
-    /*
-    And yes it might be more secure here to sha256 the key, to ensure that they are not leaked upon db breach
-    But this would mean that the user has to keep track of it themselves, and it makes many other things less smooth
-    So just foking protect ya database, and we'll be fine
-    */
+    // Only a hash is stored, so a database leak does not leak usable keys.
+    // The key itself is returned once, now.
+    const plainKey = generateRandomString(32);
+    apikey.key = HashApiKey(plainKey);
 
     try {
-      return this.apikeyRepo.save(apikey);
+      const saved = await this.apikeyRepo.save(apikey);
+      saved.key = plainKey;
+      return saved;
     } catch (e) {
       return Fail(FT.Database, e);
     }
@@ -138,7 +142,7 @@ export class ApiKeyDbService {
   async resolve(key: string): AsyncFailable<EApiKeyBackend<EUserBackend>> {
     try {
       const apikey = await this.apikeyRepo.findOne({
-        where: { key },
+        where: { key: HashApiKey(key) },
         relations: ['user'],
       });
       if (!apikey) return Fail(FT.NotFound, 'API key not found');

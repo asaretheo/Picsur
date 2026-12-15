@@ -124,54 +124,43 @@ It is only possible to use the clipboard functionality on HTTPS websites or loca
 
 ## Running your own instance
 
-You easily run this service yourself via Docker. Here is an example docker-compose file:
+The original project is no longer maintained and its published images
+(`ghcr.io/caramelfur/picsur`) no longer receive security updates. Build the
+image yourself from this repository instead:
 
-```yaml
-version: '3'
-services:
-  picsur:
-    image: ghcr.io/caramelfur/picsur:latest
-    container_name: picsur
-    ports:
-      - '8080:8080'
-    environment:
-      # PICSUR_HOST: '0.0.0.0'
-      # PICSUR_PORT: 8080
-
-      PICSUR_DB_HOST: picsur_postgres
-      # PICSUR_DB_PORT: 5432
-      # PICSUR_DB_USERNAME: picsur
-      # PICSUR_DB_PASSWORD: picsur
-      # PICSUR_DB_DATABASE: picsur
-
-      ## The default username is admin, this is not modifiable
-      # PICSUR_ADMIN_PASSWORD: picsur
-
-      ## Optional, random secret will be generated if not set
-      # PICSUR_JWT_SECRET: CHANGE_ME
-      # PICSUR_JWT_EXPIRY: 7d
-
-      ## Maximum accepted size for uploads in bytes
-      # PICSUR_MAX_FILE_SIZE: 128000000
-      ## No need to touch this, unless you use a custom frontend
-      # PICSUR_STATIC_FRONTEND_ROOT: "/picsur/frontend/dist"
-
-      ## Warning: Verbose mode might log sensitive data
-      # PICSUR_VERBOSE: "true"
-    restart: unless-stopped
-  picsur_postgres:
-    image: postgres:17-alpine
-    container_name: picsur_postgres
-    environment:
-      POSTGRES_DB: picsur
-      POSTGRES_PASSWORD: picsur
-      POSTGRES_USER: picsur
-    restart: unless-stopped
-    volumes:
-      - picsur-data:/var/lib/postgresql/data
-volumes:
-  picsur-data:
+```bash
+git clone <this repository> picsur && cd picsur
+cat > support/.env <<'ENV'
+POSTGRES_PASSWORD=<a long random password>
+PICSUR_ADMIN_PASSWORD=<a long random password>
+ENV
+docker compose -f support/picsur.docker-compose.yml up -d --build
 ```
+
+See [`support/picsur.docker-compose.yml`](support/picsur.docker-compose.yml) for all
+options. To update later, pull this repository and run the same `docker compose`
+command again.
+
+Upgrading from the original Picsur (your data is kept, the database is
+migrated automatically on start):
+
+- Everyone has to log in again once. Login tokens are now revoked when a
+  password changes.
+- Existing API keys keep working, but they are now stored as a hash. New keys
+  are shown once when created, and the ShareX page asks you to paste a key.
+- Delete links (e.g. from ShareX) now show a confirmation page instead of
+  deleting right away, so link previews in chat apps can't delete images.
+
+Security checklist:
+
+- Log in as `admin` and change the password right away. The server logs a
+  `SECURITY` error on every start while the default password `picsur` is in use.
+- Put Picsur behind a reverse proxy with HTTPS. The compose file only listens on
+  `127.0.0.1:8080`. Set `PICSUR_TRUSTED_PROXIES` to your proxy's address, so
+  clients cannot fake their IP to dodge rate limits.
+- Only give the `UserAdmin` / `RoleAdmin` permissions to people you trust with
+  the whole instance.
+- Telemetry to the original project's server is off by default (`PICSUR_TELEMETRY`).
 
 ## Thanks
 

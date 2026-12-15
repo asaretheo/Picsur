@@ -24,6 +24,7 @@ enum PicsurImgState {
 }
 
 @Component({
+  standalone: false,
   selector: 'picsur-img',
   templateUrl: './picsur-img.component.html',
   styleUrls: ['./picsur-img.component.scss'],
@@ -104,7 +105,7 @@ export class PicsurImgComponent implements OnChanges {
       return response;
     }
 
-    const mimeHeader = response['content-type'] ?? '';
+    const mimeHeader = String(response['content-type'] ?? '');
     const mime = mimeHeader.split(';')[0];
 
     return ParseMime2FileType(mime);

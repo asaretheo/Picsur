@@ -14,6 +14,6 @@ export const EUserSchema = z.object({
   id: IsEntityID(),
   username: IsUsername(),
   roles: IsStringList(),
-  hashedPassword: z.undefined(),
+  hashedPassword: z.undefined().optional(),
 });
 export type EUser = z.infer<typeof EUserSchema>;

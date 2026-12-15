@@ -20,7 +20,7 @@ import { DemoManagerModule } from './managers/demo/demo.module.js';
 import { UsageManagerModule } from './managers/usage/usage.module.js';
 import { PicsurRoutesModule } from './routes/routes.module.js';
 
-const supportedNodeVersions = ['^16.17.0', '^18.6.0', '>=20.0.0'];
+const supportedNodeVersions = ['>=24.0.0'];
 
 const mainCorsConfig = cors({
   origin: '<origin>',
@@ -77,10 +77,10 @@ export class AppModule implements NestModule, OnModuleInit {
   private readonly logger = new Logger(AppModule.name);
 
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(mainCorsConfig).exclude('i/(.*)').forRoutes('*');
+    consumer.apply(mainCorsConfig).exclude('i/{*path}').forRoutes('{*path}');
     consumer
       .apply(imageCorsConfig, imageCorsOverride, imageCacheSet)
-      .forRoutes('i/(.*)');
+      .forRoutes('i/{*path}');
   }
 
   onModuleInit() {

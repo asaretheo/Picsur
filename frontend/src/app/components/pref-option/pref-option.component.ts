@@ -1,4 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AbstractControl, FormControl, ValidationErrors } from '@angular/forms';
 import { AutoUnsubscribe } from 'ngx-auto-unsubscribe-decorator';
 import {
@@ -14,8 +19,10 @@ import { ErrorService } from '../../util/error-manager/error.service';
 import { Throttle } from '../../util/throttle';
 
 @Component({
+  standalone: false,
   selector: 'pref-option',
   templateUrl: './pref-option.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pref-option.component.scss'],
 })
 export class PrefOptionComponent implements OnInit {

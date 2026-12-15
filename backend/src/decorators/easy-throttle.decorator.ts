@@ -1,5 +1,6 @@
 import { Throttle } from '@nestjs/throttler';
 
+// ttl is in seconds, @nestjs/throttler expects milliseconds
 export const EasyThrottle = (
   limit: number,
   ttl?: number,
@@ -7,6 +8,6 @@ export const EasyThrottle = (
   Throttle({
     default: {
       limit,
-      ttl: ttl ?? 60,
+      ttl: (ttl ?? 60) * 1000,
     },
   });

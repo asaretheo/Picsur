@@ -16,17 +16,25 @@ import { PicsurLoggerService } from './logger/logger.service.js';
 import { MainAuthGuard } from './managers/auth/guards/main.guard.js';
 import { HelmetOptions } from './security.js';
 
+// Only loopback by default. When running behind a reverse proxy (e.g. in
+// docker), set PICSUR_TRUSTED_PROXIES to its address, otherwise anyone on a
+// private network could fake their IP and dodge rate limits.
+const DefaultTrustedProxies = ['127.0.0.1', '::1'];
+
 async function bootstrap() {
   const isProduction = process.env['PICSUR_PRODUCTION'] !== undefined;
 
+  // Only trust X-Forwarded-For from these addresses, set
+  // PICSUR_TRUSTED_PROXIES to the exact address of your reverse proxy
+  const trustedProxies =
+    process.env['PICSUR_TRUSTED_PROXIES']
+      ?.split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0) ?? DefaultTrustedProxies;
+
   // Create fasify
   const fastifyAdapter = new FastifyAdapter({
-    trustProxy: [
-      '127.0.0.0/8',
-      '10.0.0.0/8',
-      '172.16.0.0/12',
-      '192.168.0.0/16',
-    ],
+    trustProxy: trustedProxies,
   });
   // TODO: generic error messages
   await fastifyAdapter.register(multipart as any);

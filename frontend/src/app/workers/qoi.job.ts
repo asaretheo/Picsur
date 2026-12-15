@@ -21,7 +21,7 @@ export default async function qoiDecodeJob(
     const image = QOIdecodeJS(buffer, null, null, 4);
 
     const imageData = new ImageData(
-      new Uint8ClampedArray(image.data.buffer),
+      new Uint8ClampedArray(image.data),
       image.width,
       image.height,
     );

@@ -8,6 +8,8 @@
     "target": "es2022",
 
     "outDir": "./dist",
+    "rootDir": "./src",
+    "types": ["node"],
     "declaration": true,
     "sourceMap": true,
     "emitDecoratorMetadata": true

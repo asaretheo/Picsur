@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ImageService } from '../../../services/api/image.service';
 
@@ -12,8 +12,10 @@ export interface CustomizeDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'customize-dialog',
   templateUrl: './customize-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./customize-dialog.component.scss'],
 })
 export class CustomizeDialogComponent {

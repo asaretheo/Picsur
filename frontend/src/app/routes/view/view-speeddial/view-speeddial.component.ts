@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AutoUnsubscribe } from 'ngx-auto-unsubscribe-decorator';
 import { ImageMetaResponse } from 'picsur-shared/dist/dto/api/image.dto';
@@ -25,8 +32,10 @@ import {
 } from '../edit-dialog/edit-dialog.component';
 
 @Component({
+  standalone: false,
   selector: 'view-speeddial',
   templateUrl: './view-speeddial.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./view-speeddial.component.scss'],
 })
 export class ViewSpeeddialComponent implements OnInit {

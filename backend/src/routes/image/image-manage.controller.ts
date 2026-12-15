@@ -1,18 +1,12 @@
 import {
     Body,
     Controller,
-    Get,
     Logger,
-    Param,
     Post,
-    Res,
 } from '@nestjs/common';
-import type { FastifyReply } from 'fastify';
 import {
     ImageDeleteRequest,
     ImageDeleteResponse,
-    ImageDeleteWithKeyRequest,
-    ImageDeleteWithKeyResponse,
     ImageListRequest,
     ImageListResponse,
     ImageUpdateRequest,
@@ -23,7 +17,6 @@ import { Permission } from 'picsur-shared/dist/dto/permissions.enum';
 import {
     FT,
     Fail,
-    HasFailed,
     ThrowIfFailed,
 } from 'picsur-shared/dist/types/failable';
 import { EasyThrottle } from '../../decorators/easy-throttle.decorator.js';
@@ -128,34 +121,5 @@ export class ImageManageController {
     return {
       images: deletedImages,
     };
-  }
-
-  @Post('delete/key')
-  @RequiredPermissions(Permission.ImageDeleteKey)
-  @Returns(ImageDeleteWithKeyResponse)
-  async deleteImageWithKeyGet(
-    @Body() body: ImageDeleteWithKeyRequest,
-  ): Promise<ImageDeleteWithKeyResponse> {
-    return ThrowIfFailed(
-      await this.imagesService.deleteWithKey(body.id, body.key),
-    );
-  }
-
-  @Get('delete/:id/:key')
-  @RequiredPermissions(Permission.ImageDeleteKey)
-  async deleteImageWithKeyPost(
-    @Param() params: ImageDeleteWithKeyRequest,
-    @Res({ passthrough: true }) res: FastifyReply,
-  ): Promise<string> {
-    const image = await this.imagesService.deleteWithKey(params.id, params.key);
-    if (HasFailed(image)) {
-      res.header('Location', '/error/delete-failure');
-      res.code(302);
-      return 'Failed to delete image';
-    }
-
-    res.header('Location', '/error/delete-success');
-    res.code(302);
-    return 'Successsfully deleted image';
   }
 }

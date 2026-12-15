@@ -11,7 +11,8 @@ import { ZodValidationPipe } from './validate/zod-validator.pipe.js';
       throttlers: [
         {
           limit: 60,
-          ttl: 60,
+          // milliseconds (@nestjs/throttler >= 5)
+          ttl: 60_000,
         },
       ],
     }),

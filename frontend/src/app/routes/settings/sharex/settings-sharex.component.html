@@ -2,23 +2,20 @@
   <h1>Create a ShareX target config</h1>
 
   <p>
-    Please select an api key to associate with the ShareX target, and then the
-    preferred file format you'd like when sharing.
+    Please paste the api key to use for the ShareX target, and then select the
+    preferred file format you'd like when sharing. Api keys are only shown once
+    when created, create a new one if you no longer have it.
   </p>
 
   <div class="row">
     <mat-form-field class="col-12 col-md-6 col-xl-4" appearance="outline">
       <mat-label>Api Key</mat-label>
-      <mat-select
-        msInfiniteScroll
-        (selectionChange)="onSelectionChange($event)"
-        (infiniteScroll)="getNextBatch()"
-        [complete]="loaded === available"
-      >
-        <mat-option *ngFor="let key of apikeys$ | async" [value]="key.key">{{
-          key.name
-        }}</mat-option>
-      </mat-select>
+      <input
+        matInput
+        type="password"
+        autocomplete="off"
+        (input)="onKeyInput($any($event.target).value)"
+      />
     </mat-form-field>
 
     <mat-form-field class="col-12 col-md-3 col-xl-2" appearance="outline">

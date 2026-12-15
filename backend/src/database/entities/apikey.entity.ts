@@ -11,7 +11,7 @@ import { EUserBackend } from './users/user.entity.js';
 
 const OverriddenEApiKeySchema = EApiKeySchema.omit({ user: true }).merge(
   z.object({
-    user: z.string().or(z.object({})),
+    user: z.string().or(z.custom<object>()),
   }),
 );
 type OverriddenEApiKey = z.infer<typeof OverriddenEApiKeySchema>;
@@ -25,11 +25,13 @@ export class EApiKeyBackend<
   id: string;
 
   @Index()
+  // SHA-256 of the key, the key itself is never stored
   @Column({
     nullable: false,
     unique: true,
+    select: false,
   })
-  key: string;
+  key?: string;
 
   @ManyToOne(() => EUserBackend, (user) => user.apikeys, {
     nullable: false,

@@ -19,7 +19,7 @@ import {
 } from 'picsur-shared/dist/types/failable';
 import { FindResult } from 'picsur-shared/dist/types/find-result';
 import { ParseFileType } from 'picsur-shared/dist/util/parse-mime';
-import { IsQOI } from 'qoi-img';
+import { IsQOI } from '../../workers/sharp/codecs/qoi.js';
 import { ImageDBService } from '../../collections/image-db/image-db.service.js';
 import { ImageFileDBService } from '../../collections/image-db/image-file-db.service.js';
 import { SysPreferenceDbService } from '../../collections/preference-db/sys-preference-db.service.js';
@@ -31,6 +31,11 @@ import { MutexFallBack } from '../../util/mutex-fallback.js';
 import { ImageConverterService } from './image-converter.service.js';
 import { ImageProcessorService } from './image-processor.service.js';
 import { WebPInfo } from './webpinfo/webpinfo.js';
+
+const MaxDerivativesPerImage = Math.max(
+  1,
+  parseInt(process.env['PICSUR_MAX_VARIANTS_PER_IMAGE'] ?? '') || 32,
+);
 
 @Injectable()
 export class ImageManagerService {
@@ -45,8 +50,15 @@ export class ImageManagerService {
     private readonly sysPref: SysPreferenceDbService,
   ) {}
 
+  // Expired images are treated as gone right away, not only once the cleanup
+  // job has deleted them
   public async findOne(id: string): AsyncFailable<EImageBackend> {
-    return await this.imagesService.findOne(id, undefined);
+    const image = await this.imagesService.findOne(id, undefined);
+    if (HasFailed(image)) return image;
+    if (image.expires_at !== null && image.expires_at <= new Date()) {
+      return Fail(FT.NotFound, 'Image not found');
+    }
+    return image;
   }
 
   public async findMany(
@@ -145,15 +157,23 @@ export class ImageManagerService {
     fileType: string,
     options: ImageRequestParams,
   ): AsyncFailable<EImageDerivativeBackend> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
+
     const targetFileType = ParseFileType(fileType);
     if (HasFailed(targetFileType)) return targetFileType;
-
-    const converted_key = this.getConvertHash({ mime: fileType, ...options });
 
     const allow_editing = await this.sysPref.getBooleanPreference(
       SysPreference.AllowEditing,
     );
     if (HasFailed(allow_editing)) return allow_editing;
+
+    // Only the options that are actually applied may create new cache entries
+    const appliedOptions = allow_editing ? options : {};
+    const converted_key = this.getConvertHash({
+      mime: fileType,
+      ...appliedOptions,
+    });
 
     return MutexFallBack(
       converted_key,
@@ -172,7 +192,7 @@ export class ImageManagerService {
           masterImage.data,
           sourceFileType,
           targetFileType,
-          allow_editing ? options : {},
+          appliedOptions,
         );
         if (HasFailed(convertResult)) return convertResult;
 
@@ -181,6 +201,21 @@ export class ImageManagerService {
             targetFileType.identifier
           } in ${Date.now() - startTime}ms`,
         );
+
+        // Cap stored variants per image, so anonymous requests for endless
+        // variants can't fill the disk. Past the cap results are not cached.
+        const derivativeCount =
+          await this.imageFilesService.countDerivatives(imageId);
+        if (HasFailed(derivativeCount)) return derivativeCount;
+        if (derivativeCount >= MaxDerivativesPerImage) {
+          const uncached = new EImageDerivativeBackend();
+          uncached.image_id = imageId;
+          uncached.key = converted_key;
+          uncached.filetype = convertResult.filetype;
+          uncached.data = convertResult.image;
+          uncached.last_read = new Date();
+          return uncached;
+        }
 
         return await this.imageFilesService.addDerivative(
           imageId,
@@ -209,10 +244,14 @@ export class ImageManagerService {
   }
 
   public async getOriginal(imageId: string): AsyncFailable<EImageFileBackend> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
     return this.imageFilesService.getFile(imageId, ImageEntryVariant.ORIGINAL);
   }
 
   public async getOriginalFileType(imageId: string): AsyncFailable<FileType> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
     const filetypes = await this.imageFilesService.getFileTypes(imageId);
     if (HasFailed(filetypes)) return filetypes;
 
@@ -226,6 +265,9 @@ export class ImageManagerService {
     [ImageEntryVariant.MASTER]: string;
     [ImageEntryVariant.ORIGINAL]: string | undefined;
   }> {
+    const exists = await this.findOne(imageId);
+    if (HasFailed(exists)) return exists;
+
     const result = await this.imageFilesService.getFileTypes(imageId);
     if (HasFailed(result)) return result;
 

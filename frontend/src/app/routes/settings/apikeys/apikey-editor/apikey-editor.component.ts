@@ -1,10 +1,18 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Logger } from '../../../../services/logger/logger.service';
 
 @Component({
+  standalone: false,
   selector: 'app-settings-apikey-editor',
   templateUrl: './apikey-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./apikey-editor.component.scss'],
 })
 export class SettingsApiKeyEditorComponent {

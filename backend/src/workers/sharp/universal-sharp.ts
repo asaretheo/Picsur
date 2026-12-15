@@ -1,16 +1,38 @@
-import { BMPdecode, BMPencode } from 'bmp-img';
 import {
   AnimFileType,
   FileType,
   ImageFileType
 } from 'picsur-shared/dist/dto/mimes.dto';
-import { QOIdecode, QOIencode } from 'qoi-img';
-import sharp, { Sharp, SharpOptions } from 'sharp';
+import sharp, { OutputInfo, Sharp, SharpOptions } from 'sharp';
+import { BMPdecode, BMPencode } from './codecs/bmp.js';
+import { QOIdecode, QOIencode } from './codecs/qoi.js';
 import { SharpWorkerFinishOptions } from './sharp.message.js';
+
+// Picsur only accepts raster formats, never let libvips use these loaders
+// even if a crafted file would make it pick one
+sharp.block({
+  operation: [
+    'VipsForeignLoadVips',
+    'VipsForeignLoadCsv',
+    'VipsForeignLoadMatrix',
+    'VipsForeignLoadRaw',
+    'VipsForeignLoadMagick',
+    'VipsForeignLoadPdf',
+    'VipsForeignLoadSvg',
+    'VipsForeignLoadFits',
+    'VipsForeignLoadOpenslide',
+    'VipsForeignLoadMat',
+    'VipsForeignLoadNifti',
+    'VipsForeignLoadOpenexr',
+    'VipsForeignLoadPpm',
+    'VipsForeignLoadAnalyze',
+    'VipsForeignLoadRad',
+  ],
+});
 
 export interface SharpResult {
   data: Buffer;
-  info: sharp.OutputInfo;
+  info: OutputInfo;
 }
 
 export function UniversalSharpIn(

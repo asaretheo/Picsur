@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   MatFormFieldAppearance,
   SubscriptSizing,
@@ -9,8 +15,10 @@ import { ClipboardService } from '../../util/clipboard.service';
 import { ErrorService } from '../../util/error-manager/error.service';
 
 @Component({
+  standalone: false,
   selector: 'copy-field',
   templateUrl: './copy-field.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./copy-field.component.scss'],
 })
 export class CopyFieldComponent {

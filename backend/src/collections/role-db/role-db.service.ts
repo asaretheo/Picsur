@@ -116,7 +116,9 @@ export class RoleDbService {
     }
 
     // If the permission are missing a role specified in RolePermissionsLocks[roleToModify.name], fail
-    const missingPermissions = RolePermissionsLocks[roleToModify.name].filter(
+    const missingPermissions = (
+      RolePermissionsLocks[roleToModify.name] ?? []
+    ).filter(
       (permission) => !permissions.includes(permission),
     );
     if (missingPermissions.length > 0) {

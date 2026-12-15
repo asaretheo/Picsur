@@ -30,6 +30,12 @@ export class JwtStrategy extends PassportStrategy(JwtPassportStrategy, 'jwt') {
       return false;
     }
 
+    // Tokens are revoked by bumping the user's token version
+    const tokenVersion = ThrowIfFailed(
+      await this.usersService.getTokenVersion(result.data.uid),
+    );
+    if (tokenVersion !== result.data.tv) return false;
+
     const backendUser = ThrowIfFailed(
       await this.usersService.findOne(result.data.uid),
     );

@@ -1,0 +1,43 @@
+# Dependabot opens pull requests when dependencies have updates.
+# Security updates are opened right away, regular updates once a week,
+# grouped so there are only a few pull requests to review.
+version: 2
+updates:
+  # npm packages of the pnpm workspace (shared, frontend, backend)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    versioning-strategy: increase
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', '@angular-builders/*']
+      nestjs:
+        patterns: ['@nestjs/*']
+      fastify:
+        patterns: ['fastify', '@fastify/*']
+
+  # Base images in support/picsur.Dockerfile
+  - package-ecosystem: docker
+    directory: /support
+    schedule:
+      interval: weekly
+      day: monday
+
+  # postgres image in the compose files
+  - package-ecosystem: docker-compose
+    directory: /support
+    schedule:
+      interval: weekly
+      day: monday
+
+  # Actions used by the workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

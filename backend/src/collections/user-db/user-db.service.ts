@@ -16,6 +16,7 @@ import { EUserBackend } from '../../database/entities/users/user.entity.js';
 import { Permissions } from '../../models/constants/permissions.const.js';
 import {
   DefaultRolesList,
+  ImmutableRolesList,
   SoulBoundRolesList,
 } from '../../models/constants/roles.const.js';
 import {
@@ -105,7 +106,13 @@ export class UserDbService {
     const rolesToKeep = userToModify.roles.filter((role) =>
       SoulBoundRolesList.includes(role),
     );
-    const rolesToAdd = this.filterAddedRoles(roles);
+    let rolesToAdd = this.filterAddedRoles(roles);
+    if (LockedLoginUsersList.includes(userToModify.username)) {
+      // Never let anonymous visitors (the guest user) become admin
+      rolesToAdd = rolesToAdd.filter(
+        (role) => !ImmutableRolesList.includes(role),
+      );
+    }
     const newRoles = makeUnique([...rolesToKeep, ...rolesToAdd]);
     userToModify.roles = newRoles;
 
@@ -150,6 +157,11 @@ export class UserDbService {
     const strength = await this.getBCryptStrength();
     userToModify.hashed_password = await bcrypt.hash(password, strength);
 
+    // Revoke every existing login token of this user
+    const tokenVersion = await this.getTokenVersion(uuid);
+    if (HasFailed(tokenVersion)) return tokenVersion;
+    userToModify.token_version = tokenVersion + 1;
+
     try {
       userToModify = await this.usersRepository.save(userToModify);
     } catch (e) {
@@ -160,6 +172,19 @@ export class UserDbService {
   }
 
   // Authentication
+
+  public async getTokenVersion(uuid: string): AsyncFailable<number> {
+    try {
+      const found = await this.usersRepository.findOne({
+        where: { id: uuid },
+        select: ['id', 'token_version'],
+      });
+      if (!found) return Fail(FT.NotFound, 'User not found');
+      return found.token_version ?? 0;
+    } catch (e) {
+      return Fail(FT.Database, e);
+    }
+  }
 
   async authenticate(
     username: string,

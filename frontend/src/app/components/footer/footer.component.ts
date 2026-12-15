@@ -8,6 +8,7 @@ import { AutoUnsubscribe } from 'ngx-auto-unsubscribe-decorator';
 import { InfoService } from '../../services/api/info.service';
 
 @Component({
+  standalone: false,
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
