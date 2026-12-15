@@ -1,0 +1,67 @@
+# Builds Picsur and checks it for known vulnerabilities, on every pull request
+# (including Dependabot's) and once a week. A failed scheduled run means
+# something needs updating, GitHub emails you when that happens.
+name: Security check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '37 6 * * 1' # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
+      - name: Audit all dependencies (build tools included)
+        run: pnpm audit --audit-level critical
+
+      - name: Build
+        run: |
+          pnpm --filter picsur-shared build
+          pnpm --filter picsur-frontend build
+          pnpm --filter picsur-backend build
+
+      - name: Check for a newer libvips release
+        run: |
+          pinned=$(sed -n 's/^ARG VIPS_VERSION=//p' support/picsur.Dockerfile)
+          series=${pinned%.*}
+          tags=$(git ls-remote --tags https://github.com/libvips/libvips 'v*' \
+            | sed -n 's#.*refs/tags/v\([0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V)
+          latest_patch=$(echo "$tags" | grep "^${series}\." | tail -1)
+          latest=$(echo "$tags" | tail -1)
+          echo "libvips pinned: $pinned, latest $series.x: $latest_patch, latest: $latest"
+          if [ "$latest" != "$latest_patch" ]; then
+            echo "::warning file=support/picsur.Dockerfile::libvips $latest is available, check that sharp supports it before upgrading."
+          fi
+          # Patch releases carry the security fixes, those must be applied
+          if [ "$pinned" != "$latest_patch" ]; then
+            echo "::error file=support/picsur.Dockerfile::libvips $latest_patch is available (pinned $pinned). Update VIPS_VERSION and VIPS_SHA256."
+            exit 1
+          fi
+
+      - name: Build docker image
+        run: docker build -f support/picsur.Dockerfile -t picsur:ci .

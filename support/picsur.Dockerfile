@@ -7,13 +7,13 @@
 # Build from the repository root:
 #   docker build -f support/picsur.Dockerfile -t picsur:local .
 
-ARG NODE_IMAGE=node:24-alpine
 
 # === libvips ===
 # Built ourselves because the libvips bundled with sharp has no JPEG XL support.
 # Only the loaders for formats Picsur accepts are enabled, the rest (imagemagick,
 # pdf, svg, etc.) are left out to keep the attack surface for uploads small.
-FROM ${NODE_IMAGE} AS vips_builder
+# Base images are pinned by digest, Dependabot keeps them up to date
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS vips_builder
 
 ARG VIPS_VERSION=8.18.8
 ARG VIPS_SHA256=7871fc98498d90879d866b7de46cb52209dc859de7662dd6f596e7b0ff95014b
@@ -77,7 +77,7 @@ RUN mkdir -p /trimmed && \
       frontend/dist frontend/package.json | tar -xf - -C /trimmed
 
 # === Runtime ===
-FROM ${NODE_IMAGE}
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
 
 COPY --from=vips_builder /usr/local/lib /usr/local/lib
 # libheif loads its AV1 encoder/decoder as plugins, which the scan can't see
